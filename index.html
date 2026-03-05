@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡FORCES & MOTION ZONE · 15 fun levels</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-light">
+    <!-- floating background bubbles -->
+    <div class="bubble-bg"></div>
+
+    <main class="game-wrapper">
+        <!-- HOME SCREEN -->
+        <section id="homeScreen" class="screen home">
+            <div class="home-header">
+                <h1> ⚡FORCES & MOTION <span>ZONE</span></h1>
+                <p class="tagline">fly · pop · balance · 15 adventures</p>
+            </div>
+            <div class="level-grid" id="levelGrid"></div>
+            <footer class="home-footer">
+                <p>pick a level – it's science time!</p>
+            </footer>
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen game hidden">
+            <div class="game-toolbar">
+                <button id="homeBtn" class="btn icon-home" title="back">🏠</button>
+                <div class="level-badge" id="levelDisplay">LEVEL 1 · CIRCUIT</div>
+                <div class="action-buttons">
+                    <button id="resetBtn" class="btn secondary">RESET</button>
+                    <button id="nextLevelBtn" class="btn primary" disabled>NEXT</button>
+                </div>
+            </div>
+
+            <div class="feature-panel">
+                <button id="themeToggleBtn" class="btn feature">🌓 THEME</button>
+                <button id="twistToggleBtn" class="btn feature">🌀 TWIST</button>
+                <button id="guideBtn" class="btn feature guide">📘 GUIDE</button>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="700" height="350"></canvas>
+            </div>
+
+            <div id="controlPanel" class="control-panel"></div>
+
+            <div id="messageArea" class="message-panel">
+                <span id="messageText">click the two broken wire ends</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- GUIDE MODAL -->
+    <div id="guideModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">📘 level guide</span>
+                <button class="modal-close" id="closeGuide">&times;</button>
+            </div>
+            <div class="modal-body" id="guideText"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

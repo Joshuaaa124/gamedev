@@ -1,0 +1,398 @@
+/* style.css – pure physics theme, zero rainbow */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.theme-light {
+    --bg-primary: #e0e9f0;        /* cool grey-blue */
+    --surface: rgba(255, 255, 255, 0.9);
+    --text: #0a2f44;
+    --accent: #1e6f9f;
+    --accent-soft: #d0e0f0;
+    --border: #3a6d8c;
+    --shadow: rgba(0, 30, 60, 0.1) 0 4px 12px;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --canvas-bg: #e5f0fa;
+    --toolbar-bg: #d0e0f0;
+    --equation-color: rgba(30, 111, 159, 0.15);
+}
+
+.theme-dark {
+    --bg-primary: #1a2e3f;
+    --surface: rgba(20, 30, 40, 0.95);
+    --text: #d9e9fa;
+    --accent: #7aa5c2;
+    --accent-soft: #2f455b;
+    --border: #5c7f9c;
+    --shadow: rgba(0, 0, 0, 0.5) 0 4px 12px;
+    --card-bg: rgba(30, 45, 60, 0.9);
+    --canvas-bg: #264653;
+    --toolbar-bg: #2a3f54;
+    --equation-color: rgba(122, 165, 194, 0.2);
+}
+
+body {
+    font-family: 'Cutive Mono', 'Courier New', monospace;
+    background: var(--bg-primary);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: background 0.3s, color 0.2s;
+    position: relative;
+}
+
+/* floating physics equations – monochrome dots and lines */
+.physics-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 30%, var(--equation-color) 2px, transparent 2px),
+        radial-gradient(circle at 80% 70%, var(--equation-color) 1px, transparent 2px),
+        linear-gradient(45deg, transparent 0%, transparent 49%, var(--equation-color) 50%, transparent 51%, transparent 100%),
+        linear-gradient(135deg, transparent 0%, transparent 49%, var(--equation-color) 50%, transparent 51%, transparent 100%);
+    background-size: 60px 60px, 80px 80px, 200px 200px, 200px 200px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+}
+
+/* extensive physics equations – no colors */
+.physics-bg::after {
+    content: "F = ma   E = mc²   ∇·E = ρ/ε₀   ∫E·dA = Q/ε₀   v = u + at   s = ut + ½at²   p = mv   F = G(m₁m₂)/r²   KE = ½mv²   PE = mgh   ∑F = 0   Δp = FΔt   ω = 2πf   PV = nRT   F = -kx   T = 2π√(L/g)";
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    font-size: 0.8rem;
+    color: var(--equation-color);
+    white-space: pre-wrap;
+    opacity: 0.5;
+    font-family: 'Courier New', monospace;
+    transform: rotate(-2deg);
+    pointer-events: none;
+}
+
+.game-wrapper {
+    max-width: 1200px;
+    width: 100%;
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    border-radius: 32px;
+    padding: 30px;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5), inset 0 1px 3px rgba(255,255,255,0.3);
+    border: 2px solid var(--border);
+    z-index: 2;
+    position: relative;
+}
+
+.screen { transition: opacity 0.2s; }
+.hidden { display: none !important; }
+
+/* ---------- HOME SCREEN – blueprint style ---------- */
+.home-header { text-align: center; margin-bottom: 30px; }
+.home-header h1 {
+    font-family: 'Orbitron', 'Arial Black', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-shadow: 3px 3px 0 var(--text);
+}
+.home-header h1 span {
+    font-weight: 300;
+    color: var(--text);
+    text-shadow: none;
+}
+.tagline {
+    font-size: 1.1rem;
+    font-family: 'Cutive Mono', monospace;
+    background: var(--accent-soft);
+    padding: 6px 20px;
+    border-radius: 40px;
+    display: inline-block;
+    border-left: 6px solid var(--accent);
+    letter-spacing: 1px;
+}
+
+.level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 24px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 15px 10px;
+    margin: 30px 0;
+    background: rgba(0,0,0,0.02);
+    border-radius: 30px;
+    border: 1px dashed var(--border);
+}
+
+.level-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.1);
+    font-family: 'Cutive Mono', monospace;
+    position: relative;
+    overflow: hidden;
+}
+.level-card::before {
+    content: "⚛️";
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    font-size: 2.5rem;
+    opacity: 0.1;
+    transform: rotate(15deg);
+}
+.level-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: var(--accent);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.15);
+}
+.level-card.completed {
+    border: 4px solid #2ecc71;
+    box-shadow: 0 0 0 2px #2ecc71 inset;
+}
+.level-icon { font-size: 3rem; filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.2)); }
+.level-title { font-weight: 600; font-size: 1.1rem; text-align: center; }
+.level-status { font-size: 2rem; color: var(--accent); }
+.level-card.completed .level-status { color: #2ecc71; }
+
+/* ---------- GAME SCREEN – no rainbow anywhere ---------- */
+.game-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--toolbar-bg);
+    border-radius: 50px;
+    padding: 5px 10px 5px 20px;
+    margin-bottom: 24px;
+    border: 2px solid var(--border);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+}
+.btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 8px 20px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Cutive Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+}
+.btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.15);
+}
+.icon-home { font-size: 1.2rem; padding: 6px 16px; }
+.level-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    padding: 6px 28px;
+    border-radius: 40px;
+    font-size: 1rem;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--border);
+    font-family: 'Orbitron', sans-serif;
+}
+.action-buttons { display: flex; gap: 12px; }
+.btn.primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+}
+.btn.primary:hover:not(:disabled) {
+    background: var(--accent);
+    filter: brightness(1.1);
+}
+.btn:disabled { opacity: 0.4; cursor: default; box-shadow: none; transform: none; }
+
+.feature-panel {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 24px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+.btn.feature {
+    background: var(--accent-soft);
+    border: 2px solid var(--border);
+    padding: 6px 20px;
+    font-size: 0.85rem;
+}
+.btn.guide { background: #d0e0ff; }
+
+.canvas-container {
+    background: var(--canvas-bg);
+    border-radius: 30px;
+    padding: 15px;
+    box-shadow: inset 0 -4px 0 var(--border), 0 10px 20px -10px black;
+    border: 3px solid var(--border);
+    margin-bottom: 24px;
+    position: relative;
+}
+.physics-stamp {
+    position: absolute;
+    bottom: 10px;
+    right: 20px;
+    font-size: 1rem;
+    color: var(--accent);
+    opacity: 0.3;
+    font-family: 'Courier New', monospace;
+    transform: rotate(-5deg);
+    pointer-events: none;
+}
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--canvas-bg);
+    border-radius: 20px;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--border);
+}
+
+.control-panel {
+    background: var(--accent-soft);
+    border-radius: 30px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    border: 2px solid var(--border);
+    color: var(--text);
+    min-height: 100px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+    font-family: 'Cutive Mono', monospace;
+}
+.slider-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.slider-group label { font-weight: 600; display: flex; justify-content: space-between; }
+.slider-group input { width: 100%; accent-color: var(--accent); }
+.value-badge {
+    background: var(--surface);
+    padding: 4px 16px;
+    border-radius: 40px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    border: 2px solid var(--border);
+}
+.push-btn, .action-btn {
+    background: var(--accent);
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 12px 32px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.1s;
+    border: 2px solid rgba(255,255,255,0.3);
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.push-btn:hover, .action-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+}
+
+.message-panel {
+    background: var(--accent-soft);
+    border-radius: 50px;
+    padding: 16px 28px;
+    text-align: center;
+    border-left: 10px solid var(--accent);
+    font-weight: 600;
+    color: var(--text);
+    font-size: 1.1rem;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 -3px 0 var(--border);
+    font-family: 'Cutive Mono', monospace;
+    border-bottom: 3px solid var(--border);
+}
+
+/* ---------- MODAL – lab notebook ---------- */
+.modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal.hidden { display: none; }
+.modal-card {
+    background: var(--surface);
+    border-radius: 40px;
+    max-width: 420px;
+    width: 90%;
+    padding: 30px;
+    border: 4px solid var(--accent);
+    box-shadow: 15px 15px 0 rgba(0,0,0,0.2);
+    color: var(--text);
+    background-image: linear-gradient(45deg, rgba(0,0,0,0.02) 25%, transparent 25%);
+    background-size: 20px 20px;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+}
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2.5rem;
+    cursor: pointer;
+    color: var(--text);
+    line-height: 1;
+}
+.modal-close:hover { color: var(--accent); }
+.modal-body {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    background: var(--accent-soft);
+    padding: 24px;
+    border-radius: 30px;
+    border-left: 8px solid var(--accent);
+    font-family: 'Cutive Mono', monospace;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.05);
+}
+
+/* responsive */
+@media (max-width: 700px) {
+    .game-wrapper { padding: 20px; }
+    .game-toolbar { flex-wrap: wrap; gap: 10px; }
+    .level-badge { order: 3; width: 100%; text-align: center; }
+    .home-header h1 { font-size: 2rem; }
+}
